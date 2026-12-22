@@ -35,10 +35,9 @@ class _DetailScreenState extends State<DetailScreen> {
       'Ajoute nan panye a',
       action: SnackBarAction(
         label: 'Wè panye',
-        onPressed:
-            () => navigator.push(
-              MaterialPageRoute<void>(builder: (_) => const CartScreen()),
-            ),
+        onPressed: () => navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const CartScreen()),
+        ),
       ),
     );
   }
@@ -57,68 +56,63 @@ class _DetailScreenState extends State<DetailScreen> {
       ),
       body: SingleChildScrollView(
         child: MaxWidth(
-          child:
-              wide
-                  ? Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(Brand.radius),
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: ProductImage(product, large: true),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 48),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _info(),
-                              const SizedBox(height: 32),
-                              _buyRow(),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                  : Column(
+          child: wide
+              ? Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AspectRatio(
-                        aspectRatio: 1.1,
-                        child: ProductImage(product, large: true),
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(Brand.radius),
+                          child: AspectRatio(
+                            aspectRatio: 1,
+                            child: ProductImage(product, large: true),
+                          ),
+                        ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: _info(),
+                      const SizedBox(width: 48),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _info(),
+                            const SizedBox(height: 32),
+                            _buyRow(),
+                          ],
+                        ),
                       ),
                     ],
                   ),
+                )
+              : Column(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 1.1,
+                      child: ProductImage(product, large: true),
+                    ),
+                    Padding(padding: const EdgeInsets.all(20), child: _info()),
+                  ],
+                ),
         ),
       ),
-      bottomNavigationBar:
-          wide
-              ? null
-              : DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: _buyRow(),
+      bottomNavigationBar: wide
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
                   ),
                 ),
               ),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: _buyRow(),
+                ),
+              ),
+            ),
     );
   }
 
@@ -147,11 +141,10 @@ class _DetailScreenState extends State<DetailScreen> {
         SizePicker(
           sizes: product.sizes,
           selected: _size,
-          onSelected:
-              (size) => setState(() {
-                _size = size;
-                _sizeMissing = false;
-              }),
+          onSelected: (size) => setState(() {
+            _size = size;
+            _sizeMissing = false;
+          }),
         ),
         if (_sizeMissing) ...[
           const SizedBox(height: 10),

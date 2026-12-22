@@ -15,15 +15,14 @@ class AutoMarketApp extends StatelessWidget {
   Widget build(BuildContext context) => AppScope(
     state: state,
     child: Builder(
-      builder:
-          (context) => MaterialApp(
-            title: 'Polo_509 Market',
-            debugShowCheckedModeBanner: false,
-            theme: buildTheme(Brightness.light),
-            darkTheme: buildTheme(Brightness.dark),
-            themeMode: AppScope.of(context).themeMode,
-            home: const SplashScreen(),
-          ),
+      builder: (context) => MaterialApp(
+        title: 'Polo_509 Market',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: AppScope.of(context).themeMode,
+        home: const SplashScreen(),
+      ),
     ),
   );
 }

@@ -115,14 +115,13 @@ class _HomeScreenState extends State<HomeScreen> {
     decoration: InputDecoration(
       hintText: 'Chèche yon soulye oswa yon mayo',
       prefixIcon: const Icon(Icons.search),
-      suffixIcon:
-          _search.text.isEmpty
-              ? null
-              : IconButton(
-                tooltip: 'Efase',
-                icon: const Icon(Icons.close),
-                onPressed: () => setState(_search.clear),
-              ),
+      suffixIcon: _search.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: 'Efase',
+              icon: const Icon(Icons.close),
+              onPressed: () => setState(_search.clear),
+            ),
     ),
   );
 
@@ -152,11 +151,10 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: const Icon(Icons.swap_vert),
         initialValue: _sort,
         onSelected: (value) => setState(() => _sort = value),
-        itemBuilder:
-            (_) => [
-              for (final order in SortOrder.values)
-                PopupMenuItem(value: order, child: Text(order.label)),
-            ],
+        itemBuilder: (_) => [
+          for (final order in SortOrder.values)
+            PopupMenuItem(value: order, child: Text(order.label)),
+        ],
       ),
     ],
   );

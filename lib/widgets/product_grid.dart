@@ -34,10 +34,9 @@ class ProductCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return InkWell(
       borderRadius: BorderRadius.circular(Brand.radius),
-      onTap:
-          () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => DetailScreen(product)),
-          ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => DetailScreen(product))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -101,43 +100,36 @@ void showSizeSheet(BuildContext context, Product product) {
     showDragHandle: true,
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
-    builder:
-        (sheet) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  product.name,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '\$${product.price}',
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Chwazi gwosè ou',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 12),
-                SizePicker(
-                  sizes: product.sizes,
-                  selected: null,
-                  onSelected: (size) {
-                    AppScope.of(context).addToCart(product, size);
-                    Navigator.of(sheet).pop();
-                    showMessage(context, '${product.name} ($size) nan panye a');
-                  },
-                ),
-              ],
+    builder: (sheet) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              product.name,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
-          ),
+            const SizedBox(height: 4),
+            Text('\$${product.price}', style: const TextStyle(fontSize: 16)),
+            const SizedBox(height: 20),
+            const Text(
+              'Chwazi gwosè ou',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 12),
+            SizePicker(
+              sizes: product.sizes,
+              selected: null,
+              onSelected: (size) {
+                AppScope.of(context).addToCart(product, size);
+                Navigator.of(sheet).pop();
+                showMessage(context, '${product.name} ($size) nan panye a');
+              },
+            ),
+          ],
         ),
+      ),
+    ),
   );
 }

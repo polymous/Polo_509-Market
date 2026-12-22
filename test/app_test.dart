@@ -9,21 +9,19 @@ void main() {
 
   group('AppState', () {
     test('same product and size share a line, other sizes do not', () {
-      final state =
-          AppState()
-            ..addToCart(products[0], '42')
-            ..addToCart(products[0], '42', quantity: 2)
-            ..addToCart(products[0], '43');
+      final state = AppState()
+        ..addToCart(products[0], '42')
+        ..addToCart(products[0], '42', quantity: 2)
+        ..addToCart(products[0], '43');
       expect(state.cart.length, 2);
       expect(state.cartCount, 4);
       expect(state.cartTotal, products[0].price * 4);
     });
 
     test('a removed line can be put back in place', () {
-      final state =
-          AppState()
-            ..addToCart(products[0], '42')
-            ..addToCart(products[1], '40');
+      final state = AppState()
+        ..addToCart(products[0], '42')
+        ..addToCart(products[1], '40');
       final line = state.cart.first;
       state.restoreLine(line, state.removeLine(line));
       expect(state.cart.first, line);

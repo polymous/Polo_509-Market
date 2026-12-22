@@ -2,11 +2,10 @@ name: Flutter
 
 on:
   push:
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: write # temporary: hands the preview build back through a git blob
+  contents: read
 
 jobs:
   build:
@@ -19,27 +18,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Checks
-        id: checks
-        continue-on-error: true
-        run: |
-          set +e
-          dart format lib test
-          { flutter --version; flutter analyze --no-fatal-infos; a=$?; flutter test; t=$?; echo "analyze=$a test=$t"; } > report.txt 2>&1
-          exit $((a+t))
-      - name: Build
-        continue-on-error: true
-        run: flutter build web --release --no-web-resources-cdn >> report.txt 2>&1
-      - name: Hand over preview
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p out/img
-          i=0; grep -oP "image:\s*'\K[^']+" -z lib/data/products.dart | tr '\0' '\n' | while read -r u; do i=$((i+1)); echo "$i $u"; curl -sL -D - -o out/img/$i.bin -m 20 -H 'Origin: https://example.com' "$u" | grep -iE '^HTTP|access-control-allow-origin|content-type'; done >> report.txt
-          rm -f build/web/canvaskit/*.symbols build/web/canvaskit/*/*.symbols
-          cp -r build/web out/web || true
-          cp -r lib test pubspec.lock report.txt out/
-          tar czf out.tgz out
-          base64 -w0 out.tgz | jq -Rs '{encoding:"base64",content:.}' > body.json
-          sha=$(gh api repos/$GITHUB_REPOSITORY/git/blobs --input body.json --jq .sha)
-          echo "::notice title=preview::$sha"
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/web

@@ -55,42 +55,40 @@ class WelcomeScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      body:
-          isWide(context)
-              ? Row(
-                children: [
-                  const Expanded(
-                    flex: 3,
-                    child: SizedBox(height: double.infinity, child: hero),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Center(
-                      child: SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: actions,
-                        ),
+      body: isWide(context)
+          ? Row(
+              children: [
+                const Expanded(
+                  flex: 3,
+                  child: SizedBox(height: double.infinity, child: hero),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: actions,
                       ),
                     ),
                   ),
-                ],
-              )
-              : LayoutBuilder(
-                builder:
-                    (_, box) => SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: (box.maxHeight - 350).clamp(200, 640),
-                            width: double.infinity,
-                            child: hero,
-                          ),
-                          SafeArea(top: false, child: actions),
-                        ],
-                      ),
+                ),
+              ],
+            )
+          : LayoutBuilder(
+              builder: (_, box) => SingleChildScrollView(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: (box.maxHeight - 350).clamp(200, 640),
+                      width: double.infinity,
+                      child: hero,
                     ),
+                    SafeArea(top: false, child: actions),
+                  ],
+                ),
               ),
+            ),
     );
   }
 

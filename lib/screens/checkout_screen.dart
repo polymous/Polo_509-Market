@@ -190,8 +190,8 @@ class OrderPlacedScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 FilledButton(
-                  onPressed:
-                      () => Navigator.of(context).popUntil((r) => r.isFirst),
+                  onPressed: () =>
+                      Navigator.of(context).popUntil((r) => r.isFirst),
                   child: const Text('Tounen nan boutik la'),
                 ),
               ],

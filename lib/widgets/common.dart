@@ -70,8 +70,8 @@ class ProductImage extends StatelessWidget {
           semanticLabel: product.name,
           // Some shops block cross-site image reads; show those via HTML.
           webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-          loadingBuilder:
-              (_, child, progress) => progress == null ? child : placeholder,
+          loadingBuilder: (_, child, progress) =>
+              progress == null ? child : placeholder,
           errorBuilder: (_, _, _) => placeholder,
         ),
       ),
@@ -128,10 +128,9 @@ class CartButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: 'Panye',
     icon: const CartIcon(),
-    onPressed:
-        () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const CartScreen())),
+    onPressed: () => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const CartScreen())),
   );
 }
 
@@ -170,8 +169,9 @@ class QuantityStepper extends StatelessWidget {
         IconButton(
           tooltip: 'Ajoute youn',
           icon: const Icon(Icons.add, size: 18),
-          onPressed:
-              value < AppState.maxQuantity ? () => onChanged(value + 1) : null,
+          onPressed: value < AppState.maxQuantity
+              ? () => onChanged(value + 1)
+              : null,
         ),
       ],
     ),

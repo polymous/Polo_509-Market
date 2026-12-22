@@ -6,8 +6,8 @@ import 'shell_screen.dart';
 
 String? _validateEmail(String? value) =>
     RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((value ?? '').trim())
-        ? null
-        : 'Imèl pa bon';
+    ? null
+    : 'Imèl pa bon';
 
 String? _validatePassword(String? value) =>
     (value ?? '').length >= 8 ? null : '8 karaktè minimòm';
@@ -65,10 +65,9 @@ class _LoginScreenState extends State<LoginScreen> {
     submitLabel: 'Konekte',
     onSubmit: _submit,
     switchLabel: 'Kreye kont',
-    onSwitch:
-        () => Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => const SignupScreen()),
-        ),
+    onSwitch: () => Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const SignupScreen()),
+    ),
   );
 }
 
@@ -126,10 +125,9 @@ class _SignupScreenState extends State<SignupScreen> {
     submitLabel: 'Enskri',
     onSubmit: _submit,
     switchLabel: 'Mwen gen yon kont deja',
-    onSwitch:
-        () => Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-        ),
+    onSwitch: () => Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+    ),
   );
 }
 
@@ -239,10 +237,9 @@ class _PasswordFieldState extends State<_PasswordField> {
     controller: widget.controller,
     obscureText: _hidden,
     autofillHints: const [AutofillHints.password],
-    textInputAction:
-        widget.onSubmitted == null
-            ? TextInputAction.next
-            : TextInputAction.done,
+    textInputAction: widget.onSubmitted == null
+        ? TextInputAction.next
+        : TextInputAction.done,
     onFieldSubmitted: (_) => widget.onSubmitted?.call(),
     decoration: InputDecoration(
       labelText: widget.label,

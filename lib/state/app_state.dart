@@ -78,10 +78,9 @@ class AppState extends ChangeNotifier {
 
   /// The same product in the same size shares one line.
   void addToCart(Product product, String size, {int quantity = 1}) {
-    final existing =
-        _cart
-            .where((l) => l.product.id == product.id && l.size == size)
-            .firstOrNull;
+    final existing = _cart
+        .where((l) => l.product.id == product.id && l.size == size)
+        .firstOrNull;
     if (existing == null) {
       _cart.add(CartLine(product: product, size: size, quantity: quantity));
     } else {

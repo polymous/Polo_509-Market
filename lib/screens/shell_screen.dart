@@ -79,21 +79,20 @@ class _ShellScreenState extends State<ShellScreen> {
           Expanded(child: pages),
         ],
       ),
-      bottomNavigationBar:
-          wide
-              ? null
-              : NavigationBar(
-                selectedIndex: _index,
-                onDestinationSelected: _select,
-                destinations: [
-                  for (final item in _items)
-                    NavigationDestination(
-                      icon: item.icon,
-                      selectedIcon: item.active,
-                      label: item.label,
-                    ),
-                ],
-              ),
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final item in _items)
+                  NavigationDestination(
+                    icon: item.icon,
+                    selectedIcon: item.active,
+                    label: item.label,
+                  ),
+              ],
+            ),
     );
   }
 }

@@ -9,21 +9,28 @@ abstract final class Brand {
 
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(
-    seedColor: Brand.blue,
-    brightness: brightness,
-  ).copyWith(
-    primary: dark ? const Color(0xFFAFBEFF) : Brand.blue,
-    onPrimary: dark ? const Color(0xFF0A1C66) : Colors.white,
-    secondary: dark ? const Color(0xFFFF8A9C) : Brand.red,
-    onSecondary: dark ? const Color(0xFF4A0413) : Colors.white,
-    surface: dark ? const Color(0xFF0F131F) : Colors.white,
-    onSurface: dark ? const Color(0xFFE8EBF5) : const Color(0xFF131829),
-    onSurfaceVariant: dark ? const Color(0xFFA9B0C6) : const Color(0xFF565E76),
-    surfaceContainer: dark ? const Color(0xFF1A2031) : const Color(0xFFEEF0F6),
-    outline: dark ? const Color(0xFF6A7390) : const Color(0xFF80889F),
-    outlineVariant: dark ? const Color(0xFF2C344A) : const Color(0xFFD9DDE8),
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: Brand.blue,
+        brightness: brightness,
+      ).copyWith(
+        primary: dark ? const Color(0xFFAFBEFF) : Brand.blue,
+        onPrimary: dark ? const Color(0xFF0A1C66) : Colors.white,
+        secondary: dark ? const Color(0xFFFF8A9C) : Brand.red,
+        onSecondary: dark ? const Color(0xFF4A0413) : Colors.white,
+        surface: dark ? const Color(0xFF0F131F) : Colors.white,
+        onSurface: dark ? const Color(0xFFE8EBF5) : const Color(0xFF131829),
+        onSurfaceVariant: dark
+            ? const Color(0xFFA9B0C6)
+            : const Color(0xFF565E76),
+        surfaceContainer: dark
+            ? const Color(0xFF1A2031)
+            : const Color(0xFFEEF0F6),
+        outline: dark ? const Color(0xFF6A7390) : const Color(0xFF80889F),
+        outlineVariant: dark
+            ? const Color(0xFF2C344A)
+            : const Color(0xFFD9DDE8),
+      );
 
   final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(Brand.radius),
