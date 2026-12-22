@@ -92,6 +92,9 @@ void main() {
       expect(find.text('Mèsi, Marie!'), findsOneWidget);
       expect(state.cart, isEmpty);
       expect(state.orders.single.total, 160);
+
+      await tap(find.text('Tounen nan boutik la'));
+      expect(find.text('Rad pou tout peyi a!'), findsOneWidget);
     });
   }
 

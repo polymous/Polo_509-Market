@@ -177,9 +177,7 @@ class _Hero extends StatelessWidget {
         children: [
           Image(
             image: AssetImage(
-              wide
-                  ? 'assets/images/hero_wide.jpg'
-                  : 'assets/images/hero.jpg',
+              wide ? 'assets/images/hero_wide.jpg' : 'assets/images/hero.jpg',
             ),
             fit: BoxFit.cover,
             alignment: wide ? Alignment.centerRight : const Alignment(.7, -.35),

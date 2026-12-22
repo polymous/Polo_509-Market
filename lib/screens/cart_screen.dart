@@ -19,25 +19,26 @@ class CartScreen extends StatelessWidget {
     return ScaffoldMessenger(
       child: Scaffold(
         appBar: AppBar(title: const Text('Panye')),
-        body: state.cart.isEmpty
-            ? EmptyState(
-                icon: Icons.shopping_bag_outlined,
-                title: 'Panye ou vid',
-                message: 'Pwodwi ou chwazi yo ap parèt isit la.',
-                actionLabel: 'Gade pwodwi yo',
-                onAction:
-                    onBrowse ??
-                    () => Navigator.of(context).popUntil((r) => r.isFirst),
-              )
-            : MaxWidth(
-                width: 760,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: state.cart.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (_, i) => _CartTile(state.cart[i]),
+        body:
+            state.cart.isEmpty
+                ? EmptyState(
+                  icon: Icons.shopping_bag_outlined,
+                  title: 'Panye ou vid',
+                  message: 'Pwodwi ou chwazi yo ap parèt isit la.',
+                  actionLabel: 'Gade pwodwi yo',
+                  onAction:
+                      onBrowse ??
+                      () => Navigator.of(context).popUntil((r) => r.isFirst),
+                )
+                : MaxWidth(
+                  width: 760,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: state.cart.length,
+                    separatorBuilder: (_, _) => const Divider(),
+                    itemBuilder: (_, i) => _CartTile(state.cart[i]),
+                  ),
                 ),
-              ),
         bottomNavigationBar: state.cart.isEmpty ? null : const _Summary(),
       ),
     );
@@ -85,11 +86,12 @@ class _Summary extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const CheckoutScreen(),
-                        ),
-                      ),
+                      onPressed:
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const CheckoutScreen(),
+                            ),
+                          ),
                       child: const Text('Pase kòmand'),
                     ),
                   ],

@@ -27,7 +27,10 @@ class WelcomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 32),
           FilledButton(
-            onPressed: () => _open(context, const ShellScreen()),
+            // Replaces this page, so the shop is always the first route.
+            onPressed: () => Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(builder: (_) => const ShellScreen()),
+            ),
             child: const Text('Lis pwodwi'),
           ),
           const SizedBox(height: 12),
