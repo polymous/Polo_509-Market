@@ -93,7 +93,10 @@ class _DetailScreenState extends State<DetailScreen> {
                         aspectRatio: 1.1,
                         child: ProductImage(product, large: true),
                       ),
-                      Padding(padding: const EdgeInsets.all(20), child: _info()),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: _info(),
+                      ),
                     ],
                   ),
         ),

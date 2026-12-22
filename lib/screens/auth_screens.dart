@@ -12,10 +12,11 @@ String? _validateEmail(String? value) =>
 String? _validatePassword(String? value) =>
     (value ?? '').length >= 8 ? null : '8 karaktè minimòm';
 
-void _openShop(BuildContext context) => Navigator.of(context).pushAndRemoveUntil(
-  MaterialPageRoute<void>(builder: (_) => const ShellScreen()),
-  (_) => false,
-);
+void _openShop(BuildContext context) =>
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const ShellScreen()),
+      (_) => false,
+    );
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -118,8 +119,7 @@ class _SignupScreenState extends State<SignupScreen> {
       _PasswordField(
         controller: _confirm,
         label: 'Konfime modpas',
-        validator:
-            (v) => v == _password.text ? null : 'Modpas yo pa menm',
+        validator: (v) => v == _password.text ? null : 'Modpas yo pa menm',
         onSubmitted: _submit,
       ),
     ],

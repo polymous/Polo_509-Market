@@ -177,10 +177,7 @@ class OrderPlacedScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(
-                  'Mèsi, ${order.name}!',
-                  style: displayStyle(context, 28),
-                ),
+                Text('Mèsi, ${order.name}!', style: displayStyle(context, 28)),
                 const SizedBox(height: 12),
                 Text(
                   'Kòmand #${order.number}: ${order.itemCount} atik, '
@@ -194,8 +191,7 @@ class OrderPlacedScreen extends StatelessWidget {
                 const SizedBox(height: 28),
                 FilledButton(
                   onPressed:
-                      () =>
-                          Navigator.of(context).popUntil((r) => r.isFirst),
+                      () => Navigator.of(context).popUntil((r) => r.isFirst),
                   child: const Text('Tounen nan boutik la'),
                 ),
               ],

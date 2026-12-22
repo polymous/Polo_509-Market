@@ -64,6 +64,9 @@ class ProductImage extends StatelessWidget {
         child: Image.network(
           large ? product.largeImage : product.image,
           fit: BoxFit.cover,
+          // A light tint so photos on white still read as a tile.
+          color: const Color(0xFFF0F2F8),
+          colorBlendMode: BlendMode.multiply,
           semanticLabel: product.name,
           // Some shops block cross-site image reads; show those via HTML.
           webHtmlElementStrategy: WebHtmlElementStrategy.fallback,

@@ -76,7 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.fromLTRB(margin, 16, margin, 0),
               sliver: SliverList.list(
                 children: [
-                  _Hero(height: wide ? 280 : 180),
+                  Text('Polo_509 Market', style: displayStyle(context, 20)),
+                  const SizedBox(height: 14),
+                  _Hero(wide: wide),
                   const SizedBox(height: 16),
                   _searchField(),
                   const SizedBox(height: 12),
@@ -161,22 +163,26 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.height});
+  const _Hero({required this.wide});
 
-  final double height;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(Brand.radius),
     child: SizedBox(
-      height: height,
+      height: wide ? 280 : 180,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const Image(
-            image: AssetImage('assets/images/hero.jpg'),
+          Image(
+            image: AssetImage(
+              wide
+                  ? 'assets/images/hero_wide.jpg'
+                  : 'assets/images/hero.jpg',
+            ),
             fit: BoxFit.cover,
-            alignment: Alignment(.7, -.35),
+            alignment: wide ? Alignment.centerRight : const Alignment(.7, -.35),
             excludeFromSemantics: true,
           ),
           Align(
@@ -184,7 +190,7 @@ class _Hero extends StatelessWidget {
             child: FractionallySizedBox(
               widthFactor: .56,
               child: Padding(
-                padding: EdgeInsets.only(left: height > 200 ? 40 : 20),
+                padding: EdgeInsets.only(left: wide ? 40 : 20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +199,7 @@ class _Hero extends StatelessWidget {
                       'Rad pou tout peyi a!',
                       style: displayStyle(
                         context,
-                        height > 200 ? 40 : 23,
+                        wide ? 40 : 23,
                         color: Colors.white,
                       ),
                     ),

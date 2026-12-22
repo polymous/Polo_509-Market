@@ -41,7 +41,8 @@ class _SplashScreenState extends State<SplashScreen> {
         tween: Tween(begin: .92, end: 1),
         duration: const Duration(milliseconds: 700),
         curve: Curves.easeOutCubic,
-        builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+        builder:
+            (_, scale, child) => Transform.scale(scale: scale, child: child),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

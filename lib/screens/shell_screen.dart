@@ -36,7 +36,11 @@ class _ShellScreenState extends State<ShellScreen> {
     ),
   ];
 
-  void _select(int index) => setState(() => _index = index);
+  void _select(int index) {
+    // Messages from one tab must not cover buttons on the next.
+    ScaffoldMessenger.of(context).clearSnackBars();
+    setState(() => _index = index);
+  }
 
   @override
   Widget build(BuildContext context) {

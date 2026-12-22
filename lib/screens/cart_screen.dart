@@ -15,11 +15,12 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Panye')),
-      body:
-          state.cart.isEmpty
-              ? EmptyState(
+    // Its own messenger keeps "undo" messages above the checkout button.
+    return ScaffoldMessenger(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Panye')),
+        body: state.cart.isEmpty
+            ? EmptyState(
                 icon: Icons.shopping_bag_outlined,
                 title: 'Panye ou vid',
                 message: 'Pwodwi ou chwazi yo ap parèt isit la.',
@@ -28,60 +29,76 @@ class CartScreen extends StatelessWidget {
                     onBrowse ??
                     () => Navigator.of(context).popUntil((r) => r.isFirst),
               )
-              : MaxWidth(
+            : MaxWidth(
                 width: 760,
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: state.cart.length,
+                  separatorBuilder: (_, _) => const Divider(),
+                  itemBuilder: (_, i) => _CartTile(state.cart[i]),
+                ),
+              ),
+        bottomNavigationBar: state.cart.isEmpty ? null : const _Summary(),
+      ),
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  const _Summary();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Divider(),
+        SafeArea(
+          top: false,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: state.cart.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (_, i) => _CartTile(state.cart[i]),
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Total (${state.cartCount} atik)',
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                        Text(
+                          '\$${state.cartTotal}',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Divider(),
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Total (${state.cartCount} atik)',
-                                    style: const TextStyle(fontSize: 16),
-                                  ),
-                                ),
-                                Text(
-                                  '\$${state.cartTotal}',
-                                  style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            FilledButton(
-                              onPressed:
-                                  () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const CheckoutScreen(),
-                                    ),
-                                  ),
-                              child: const Text('Pase kòmand'),
-                            ),
-                          ],
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CheckoutScreen(),
                         ),
                       ),
+                      child: const Text('Pase kòmand'),
                     ),
                   ],
                 ),
               ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

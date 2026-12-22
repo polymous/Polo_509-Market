@@ -116,7 +116,10 @@ void showSizeSheet(BuildContext context, Product product) {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text('\$${product.price}', style: const TextStyle(fontSize: 16)),
+                Text(
+                  '\$${product.price}',
+                  style: const TextStyle(fontSize: 16),
+                ),
                 const SizedBox(height: 20),
                 const Text(
                   'Chwazi gwosè ou',

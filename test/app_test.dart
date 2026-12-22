@@ -5,6 +5,8 @@ import 'package:polo_509_market/main.dart';
 import 'package:polo_509_market/state/app_state.dart';
 
 void main() {
+  WidgetController.hitTestWarningShouldBeFatal = true;
+
   group('AppState', () {
     test('same product and size share a line, other sizes do not', () {
       final state =
@@ -77,6 +79,11 @@ void main() {
       await tap(find.byTooltip('Ajoute youn'));
       expect(state.cartTotal, 160);
 
+      await tap(find.byTooltip('Retire nan panye'));
+      expect(state.cart, isEmpty);
+      await tap(find.text('Remete l'));
+      expect(state.cartTotal, 160);
+
       await tap(find.text('Pase kòmand'));
       await tester.enterText(find.byType(TextFormField).at(0), 'Marie');
       await tester.enterText(find.byType(TextFormField).at(1), '3712 3456');
@@ -87,4 +94,29 @@ void main() {
       expect(state.orders.single.total, 160);
     });
   }
+
+  testWidgets('login shows one clear error, then opens the shop', (
+    tester,
+  ) async {
+    final state = AppState();
+    await tester.pumpWidget(AutoMarketApp(state: state));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Konekte'));
+    await tester.tap(find.text('Konekte'));
+    await tester.pumpAndSettle();
+
+    final submit = find.widgetWithText(FilledButton, 'Konekte');
+    await tester.enterText(find.byType(TextFormField).at(0), 'admin@gmail.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'wrong-password');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Imèl oswa modpas pa kòrèk'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(1), '12345678');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(state.isLoggedIn, isTrue);
+    expect(find.text('Rad pou tout peyi a!'), findsOneWidget);
+  });
 }
