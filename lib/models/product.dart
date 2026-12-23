@@ -1,22 +1,13 @@
 import 'package:flutter/material.dart';
 
 enum ProductCategory {
-  shoes('Soulye', Icons.directions_run, [
-    '38',
-    '39',
-    '40',
-    '41',
-    '42',
-    '43',
-    '44',
-  ]),
-  jerseys('Mayo', Icons.checkroom, ['S', 'M', 'L', 'XL', 'XXL']);
+  shoes('Soulye', Icons.directions_run),
+  jerseys('Mayo', Icons.checkroom);
 
-  const ProductCategory(this.label, this.icon, this.sizes);
+  const ProductCategory(this.label, this.icon);
 
   final String label;
   final IconData icon;
-  final List<String> sizes;
 }
 
 class Product {
@@ -28,7 +19,20 @@ class Product {
     required this.detail,
     required this.description,
     required this.image,
+    required this.sizes,
   });
+
+  factory Product.fromJson(Map<String, dynamic> json, List<String> sizes) =>
+      Product(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        category: ProductCategory.values.byName(json['category'] as String),
+        price: json['price'] as int,
+        detail: json['detail'] as String,
+        description: json['description'] as String,
+        image: json['image'] as String,
+        sizes: sizes,
+      );
 
   final String id;
   final String name;
@@ -37,8 +41,7 @@ class Product {
   final String detail;
   final String description;
   final String image;
-
-  List<String> get sizes => category.sizes;
+  final List<String> sizes;
 
   /// Unsplash can serve a sharper version for the detail page.
   String get largeImage => image.replaceFirst('w=400&h=400', 'w=1000&h=1000');

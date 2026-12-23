@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/shop_api.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'shell_screen.dart';
@@ -26,10 +27,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  String? _error;
 
   @override
   void dispose() {
@@ -38,32 +37,21 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    setState(() => _error = null);
-    if (!_form.currentState!.validate()) return;
-    if (AppScope.of(context).login(_email.text, _password.text)) {
-      _openShop(context);
-    } else {
-      setState(() => _error = 'Imèl oswa modpas pa kòrèk');
-    }
-  }
-
   @override
   Widget build(BuildContext context) => _AuthLayout(
     title: 'Koneksyon',
-    formKey: _form,
-    error: _error,
-    fields: [
+    fields: (submit) => [
       _EmailField(_email),
       _PasswordField(
         controller: _password,
         label: 'Modpas',
         validator: _validatePassword,
-        onSubmitted: _submit,
+        onSubmitted: submit,
       ),
     ],
     submitLabel: 'Konekte',
-    onSubmit: _submit,
+    onSubmit: () =>
+        AppScope.of(context).login(_email.text, _password.text),
     switchLabel: 'Kreye kont',
     onSwitch: () => Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const SignupScreen()),
@@ -79,11 +67,9 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  String? _error;
 
   @override
   void dispose() {
@@ -93,22 +79,10 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    setState(() => _error = null);
-    if (!_form.currentState!.validate()) return;
-    if (AppScope.of(context).signup(_email.text, _password.text)) {
-      _openShop(context);
-    } else {
-      setState(() => _error = 'Imèl sa a deja egziste');
-    }
-  }
-
   @override
   Widget build(BuildContext context) => _AuthLayout(
     title: 'Enskripsyon',
-    formKey: _form,
-    error: _error,
-    fields: [
+    fields: (submit) => [
       _EmailField(_email),
       _PasswordField(
         controller: _password,
@@ -119,11 +93,12 @@ class _SignupScreenState extends State<SignupScreen> {
         controller: _confirm,
         label: 'Konfime modpas',
         validator: (v) => v == _password.text ? null : 'Modpas yo pa menm',
-        onSubmitted: _submit,
+        onSubmitted: submit,
       ),
     ],
     submitLabel: 'Enskri',
-    onSubmit: _submit,
+    onSubmit: () =>
+        AppScope.of(context).signup(_email.text, _password.text),
     switchLabel: 'Mwen gen yon kont deja',
     onSwitch: () => Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
@@ -131,11 +106,10 @@ class _SignupScreenState extends State<SignupScreen> {
   );
 }
 
-class _AuthLayout extends StatelessWidget {
+/// The form around both screens: checks the fields, sends them, shows errors.
+class _AuthLayout extends StatefulWidget {
   const _AuthLayout({
     required this.title,
-    required this.formKey,
-    required this.error,
     required this.fields,
     required this.submitLabel,
     required this.onSubmit,
@@ -144,17 +118,47 @@ class _AuthLayout extends StatelessWidget {
   });
 
   final String title;
-  final GlobalKey<FormState> formKey;
-  final String? error;
-  final List<Widget> fields;
+  final List<Widget> Function(VoidCallback submit) fields;
   final String submitLabel;
-  final VoidCallback onSubmit;
+
+  /// Throws an [ApiException] when the server refuses.
+  final Future<void> Function() onSubmit;
   final String switchLabel;
   final VoidCallback onSwitch;
 
   @override
+  State<_AuthLayout> createState() => _AuthLayoutState();
+}
+
+class _AuthLayoutState extends State<_AuthLayout> {
+  final _form = GlobalKey<FormState>();
+  bool _checked = false;
+  bool _sending = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    setState(() {
+      // From now on, a corrected field loses its error at once.
+      _checked = true;
+      _error = null;
+    });
+    if (_sending || !_form.currentState!.validate()) return;
+    setState(() => _sending = true);
+    try {
+      await widget.onSubmit();
+      if (mounted) _openShop(context);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.message;
+        _sending = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(title: Text(widget.title)),
     body: SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -162,30 +166,30 @@ class _AuthLayout extends StatelessWidget {
           width: 420,
           child: AutofillGroup(
             child: Form(
-              key: formKey,
+              key: _form,
+              autovalidateMode: _checked
+                  ? AutovalidateMode.onUserInteraction
+                  : AutovalidateMode.disabled,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final field in fields) ...[
+                  for (final field in widget.fields(_submit)) ...[
                     field,
                     const SizedBox(height: 16),
                   ],
-                  if (error != null) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                  if (_error != null) ...[
+                    ErrorText(_error!),
                     const SizedBox(height: 16),
                   ],
-                  FilledButton(onPressed: onSubmit, child: Text(submitLabel)),
+                  FilledButton(
+                    onPressed: _sending ? null : _submit,
+                    child: Text(_sending ? 'Tann...' : widget.submitLabel),
+                  ),
                   const SizedBox(height: 8),
-                  TextButton(onPressed: onSwitch, child: Text(switchLabel)),
+                  TextButton(
+                    onPressed: widget.onSwitch,
+                    child: Text(widget.switchLabel),
+                  ),
                 ],
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/product.dart';
 import '../screens/cart_screen.dart';
+import '../services/shop_api.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 
@@ -22,6 +23,25 @@ void showMessage(BuildContext context, String text, {SnackBarAction? action}) {
         duration: Duration(seconds: action == null ? 2 : 4),
       ),
     );
+}
+
+/// Why a form was refused. Screen readers announce it.
+class ErrorText extends StatelessWidget {
+  const ErrorText(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      message,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.error,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
 }
 
 /// Centers content and stops it from stretching on large screens.
@@ -96,7 +116,13 @@ class FavoriteButton extends StatelessWidget {
         foregroundColor: active ? scheme.secondary : scheme.onSurface,
       ),
       icon: Icon(active ? Icons.favorite : Icons.favorite_border, size: 20),
-      onPressed: () => state.toggleFavorite(product),
+      onPressed: () async {
+        try {
+          await state.toggleFavorite(product);
+        } on ApiException catch (error) {
+          if (context.mounted) showMessage(context, error.message);
+        }
+      },
     );
   }
 }
