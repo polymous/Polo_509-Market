@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../state/app_state.dart';
 import '../theme.dart';
+import 'order_screen.dart';
+import 'shell_screen.dart';
 import 'welcome_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -11,25 +14,43 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(milliseconds: 1400), () {
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder<void>(
-          pageBuilder: (_, _, _) => const WelcomeScreen(),
-          transitionsBuilder: (_, animation, _, child) =>
-              FadeTransition(opacity: animation, child: child),
-        ),
-      );
-    });
-  }
+  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     precacheImage(const AssetImage('assets/images/hero.jpg'), context);
+    if (_started) return;
+    _started = true;
+    _open(AppScope.of(context));
+  }
+
+  Future<void> _open(AppState state) async {
+    // A slow network must not keep the shop closed.
+    final connected = state.ready.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    await connected;
+    if (!mounted) return;
+    final order = state.takeReturningOrder();
+    final navigator = Navigator.of(context);
+    navigator.pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => state.isLoggedIn || order != null
+            ? const ShellScreen()
+            : const WelcomeScreen(),
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
+    // Back from MonCash: show whether the payment arrived.
+    if (order != null) {
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => OrderScreen(order)),
+      );
+    }
   }
 
   @override

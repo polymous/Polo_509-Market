@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../models/order.dart';
+import '../services/links.dart';
+import '../services/shop_api.dart';
 import '../state/app_state.dart';
-import '../theme.dart';
 import '../widgets/common.dart';
+import 'order_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -16,6 +19,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
+  PaymentMethod? _chosen;
+  bool _checked = false;
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // If the app opened without a connection, find out now what works.
+    AppScope.of(context).connect();
+  }
 
   @override
   void dispose() {
@@ -25,17 +39,49 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_form.currentState!.validate()) return;
-    final order = AppScope.of(context).placeOrder(
-      name: _name.text.trim(),
-      phone: _phone.text.trim(),
-      address: _address.text.trim(),
-    );
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => OrderPlacedScreen(order)),
-      (route) => route.isFirst,
-    );
+  /// MonCash first when it works, unless the order is above its limit.
+  PaymentMethod _payment(AppState state) {
+    if (!state.features.moncash || !_fitsMonCash(state)) {
+      return PaymentMethod.whatsapp;
+    }
+    return _chosen ?? PaymentMethod.moncash;
+  }
+
+  bool _fitsMonCash(AppState state) =>
+      state.features.toHtg(state.cartTotal) <= state.features.maxHtg;
+
+  Future<void> _submit() async {
+    setState(() {
+      // From now on, a corrected field loses its error at once.
+      _checked = true;
+      _error = null;
+    });
+    if (_sending || !_form.currentState!.validate()) return;
+    setState(() => _sending = true);
+    final state = AppScope.of(context);
+    try {
+      final order = await state.placeOrder(
+        name: _name.text.trim(),
+        phone: _phone.text.trim(),
+        address: _address.text.trim(),
+        payment: _payment(state),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => OrderScreen(order)),
+        (route) => route.isFirst,
+      );
+      if (order.status == OrderStatus.awaitingPayment && order.payUrl != null) {
+        state.leaveToPay(order);
+        await openLink(Uri.parse(order.payUrl!), sameTab: true);
+      }
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.message;
+        _sending = false;
+      });
+    }
   }
 
   String? _required(String? value) =>
@@ -50,6 +96,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final payment = _payment(state);
     return Scaffold(
       appBar: AppBar(title: const Text('Kòmand ou')),
       body: SafeArea(
@@ -59,6 +106,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             width: 520,
             child: Form(
               key: _form,
+              autovalidateMode: _checked
+                  ? AutovalidateMode.onUserInteraction
+                  : AutovalidateMode.disabled,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -131,70 +181,58 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     validator: _required,
                   ),
                   const SizedBox(height: 20),
-                  Text(
-                    'Vèsyon demo: pa gen okenn peman ki fèt, epi kòmand lan '
-                    'pa voye bay machann nan.',
-                    style: TextStyle(color: scheme.onSurfaceVariant),
-                  ),
+                  if (state.features.moncash)
+                    RadioGroup<PaymentMethod>(
+                      groupValue: payment,
+                      onChanged: (value) => setState(() => _chosen = value),
+                      child: Column(
+                        children: [
+                          RadioListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: PaymentMethod.moncash,
+                            enabled: _fitsMonCash(state),
+                            title: const Text('MonCash'),
+                            subtitle: Text(
+                              _fitsMonCash(state)
+                                  ? 'Peye '
+                                        '${state.features.toHtg(state.cartTotal)} '
+                                        'goud kounye a'
+                                  : 'Pa ka pase ${state.features.maxHtg} goud',
+                            ),
+                          ),
+                          const RadioListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: PaymentMethod.whatsapp,
+                            title: Text('WhatsApp'),
+                            subtitle: Text(
+                              'Nou ranje peman ak livrezon avèk ou',
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    Text(
+                      'Nou ranje peman ak livrezon avèk ou sou WhatsApp.',
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
                   const SizedBox(height: 20),
+                  if (_error != null) ...[
+                    ErrorText(_error!),
+                    const SizedBox(height: 16),
+                  ],
                   FilledButton(
-                    onPressed: state.cart.isEmpty ? null : _submit,
-                    child: const Text('Konfime kòmand'),
+                    onPressed: state.cart.isEmpty || _sending ? null : _submit,
+                    child: Text(
+                      _sending
+                          ? 'N ap voye l...'
+                          : payment == PaymentMethod.moncash
+                          ? 'Kontinye sou MonCash'
+                          : 'Konfime kòmand',
+                    ),
                   ),
                 ],
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class OrderPlacedScreen extends StatelessWidget {
-  const OrderPlacedScreen(this.order, {super.key});
-
-  final Order order;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Icon(
-                    Icons.check_circle,
-                    size: 56,
-                    color: scheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text('Mèsi, ${order.name}!', style: displayStyle(context, 28)),
-                const SizedBox(height: 12),
-                Text(
-                  'Kòmand #${order.number}: ${order.itemCount} atik, '
-                  '\$${order.total}. Ou ka wè l nan kont ou.',
-                  style: TextStyle(
-                    fontSize: 16,
-                    height: 1.5,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).popUntil((r) => r.isFirst),
-                  child: const Text('Tounen nan boutik la'),
-                ),
-              ],
             ),
           ),
         ),

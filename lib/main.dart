@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/products.dart';
 import 'screens/splash_screen.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
 
-void main() => runApp(AutoMarketApp(state: AppState()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadProducts();
+  final store = await SharedPreferences.getInstance();
+  runApp(AutoMarketApp(state: AppState(store: store)));
+}
 
 class AutoMarketApp extends StatelessWidget {
   const AutoMarketApp({super.key, required this.state});
