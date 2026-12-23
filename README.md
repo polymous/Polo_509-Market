@@ -24,8 +24,16 @@ Only the web project is in this repo. For phones, generate the native folders on
 | `lib/theme.dart` | Colors, fonts, button styles |
 | `test/` | `flutter test` |
 
+## Put it online with Vercel
+
+1. Sign in at [vercel.com/new](https://vercel.com/new) with GitHub and import this repo.
+2. Leave every setting as it is and press **Deploy**.
+
+`vercel.json` runs `tool/vercel_build.sh`, which downloads Flutter and builds the site. After that,
+every push to `main` updates the live site.
+
 ## Still a demo
 
 Accounts, carts and orders live in memory and disappear on restart. Checkout takes no payment and
-sends nothing to a seller. Replace the sample login in `app_state.dart` with a real backend before
-going public.
+sends nothing to a seller. Accounts need a real backend (see `app_state.dart`)
+before you take real customers.

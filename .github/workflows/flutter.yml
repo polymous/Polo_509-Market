@@ -16,6 +16,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.4 # keep in step with tool/vercel_build.sh
           cache: true
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
@@ -25,3 +26,22 @@ jobs:
         with:
           name: web
           path: build/web
+
+  # Runs the Vercel build on the Linux version Vercel uses.
+  vercel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build like Vercel
+        run: |
+          docker run --rm -v "$PWD:/app" -w /app public.ecr.aws/amazonlinux/amazonlinux:2023 bash -c '
+            dnf install -y -q git gzip tar unzip which >/dev/null
+            bash tool/vercel_build.sh'
+      - name: Check the website files
+        run: |
+          python3 -m http.server 8080 -d build/web >/dev/null 2>&1 &
+          sleep 2
+          for f in "" flutter_bootstrap.js main.dart.js canvaskit/canvaskit.wasm assets/assets/images/hero.jpg; do
+            curl -fsS -o /dev/null -w "%{http_code} %{size_download} /$f\n" "http://localhost:8080/$f"
+          done

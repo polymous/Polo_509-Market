@@ -38,7 +38,7 @@ class AppState extends ChangeNotifier {
   static const maxQuantity = 10;
 
   // ---- Account (demo) ----
-  final Map<String, String> _users = {'admin@gmail.com': '12345678'};
+  final Map<String, String> _users = {};
   String? _email;
 
   String? get email => _email;

@@ -30,9 +30,11 @@ void main() {
     test('login rejects unknown emails and wrong passwords', () {
       final state = AppState();
       expect(state.login('nobody@mail.com', ''), isFalse);
-      expect(state.login('admin@gmail.com', 'wrong-password'), isFalse);
-      expect(state.login(' Admin@gmail.com ', '12345678'), isTrue);
-      expect(state.signup('admin@gmail.com', 'abcdefgh'), isFalse);
+      expect(state.signup('marie@mail.com', 'abcdefgh'), isTrue);
+      expect(state.signup('marie@mail.com', 'other-password'), isFalse);
+      state.logout();
+      expect(state.login('marie@mail.com', 'wrong-password'), isFalse);
+      expect(state.login(' Marie@mail.com ', 'abcdefgh'), isTrue);
     });
   });
 
@@ -99,7 +101,9 @@ void main() {
   testWidgets('login shows one clear error, then opens the shop', (
     tester,
   ) async {
-    final state = AppState();
+    final state = AppState()
+      ..signup('marie@mail.com', 'abcdefgh')
+      ..logout();
     await tester.pumpWidget(AutoMarketApp(state: state));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
@@ -108,13 +112,13 @@ void main() {
     await tester.pumpAndSettle();
 
     final submit = find.widgetWithText(FilledButton, 'Konekte');
-    await tester.enterText(find.byType(TextFormField).at(0), 'admin@gmail.com');
+    await tester.enterText(find.byType(TextFormField).at(0), 'marie@mail.com');
     await tester.enterText(find.byType(TextFormField).at(1), 'wrong-password');
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(find.text('Imèl oswa modpas pa kòrèk'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).at(1), '12345678');
+    await tester.enterText(find.byType(TextFormField).at(1), 'abcdefgh');
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(state.isLoggedIn, isTrue);
