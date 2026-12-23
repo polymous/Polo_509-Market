@@ -107,7 +107,8 @@ class Order {
   String get title => number == null ? 'Kòmand ou' : 'Kòmand #$number';
 
   String get statusLabel => switch (status) {
-    OrderStatus.received => notified ? 'Nou resevwa l' : 'Pou voye sou WhatsApp',
+    OrderStatus.received =>
+      notified ? 'Nou resevwa l' : 'Pou voye sou WhatsApp',
     OrderStatus.awaitingPayment => 'Poko peye',
     OrderStatus.paid => 'Peye',
     OrderStatus.paymentFailed => 'Peman an pa pase',

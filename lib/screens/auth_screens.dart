@@ -50,8 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     ],
     submitLabel: 'Konekte',
-    onSubmit: () =>
-        AppScope.of(context).login(_email.text, _password.text),
+    onSubmit: () => AppScope.of(context).login(_email.text, _password.text),
     switchLabel: 'Kreye kont',
     onSwitch: () => Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const SignupScreen()),
@@ -97,8 +96,7 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
     ],
     submitLabel: 'Enskri',
-    onSubmit: () =>
-        AppScope.of(context).signup(_email.text, _password.text),
+    onSubmit: () => AppScope.of(context).signup(_email.text, _password.text),
     switchLabel: 'Mwen gen yon kont deja',
     onSwitch: () => Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const LoginScreen()),

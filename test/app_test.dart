@@ -37,10 +37,8 @@ class FakeServer {
 
   Future<http.Response> _answer(http.Request request) async {
     if (!reachable) throw http.ClientException('offline');
-    http.Response reply(Object body, [int status = 200]) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-    );
+    http.Response reply(Object body, [int status = 200]) =>
+        http.Response.bytes(utf8.encode(jsonEncode(body)), status);
     final body = request.body.isEmpty
         ? const <String, dynamic>{}
         : jsonDecode(request.body) as Map<String, dynamic>;

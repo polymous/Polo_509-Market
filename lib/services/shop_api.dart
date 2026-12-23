@@ -81,13 +81,10 @@ class ShopApi {
 
   Future<void> logout() => _send('DELETE', 'session');
 
-  Future<void> setFavorite(String id, bool favorite) => _send(
-    'POST',
-    'favorites',
-    {
-      favorite ? 'add' : 'remove': [id],
-    },
-  );
+  Future<void> setFavorite(String id, bool favorite) =>
+      _send('POST', 'favorites', {
+        favorite ? 'add' : 'remove': [id],
+      });
 
   Future<Order> placeOrder(Map<String, dynamic> order) async =>
       _order(await _send('POST', 'orders', order));

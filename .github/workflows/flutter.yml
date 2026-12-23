@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -19,22 +19,13 @@ jobs:
           flutter-version: 3.50.4 # keep in step with tool/vercel_build.sh
           cache: true
       - run: flutter pub get
-      - name: Checks
-        continue-on-error: true
-        run: |
-          set +e
-          dart format lib test
-          { flutter analyze --no-fatal-infos; a=$?; flutter test; t=$?; echo "analyze=$a test=$t"; flutter build web --release --no-web-resources-cdn; } > report.txt 2>&1
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir out; rm -f build/web/canvaskit/*.symbols build/web/canvaskit/*/*.symbols
-          cp -r build/web out/web || true
-          cp -r lib test pubspec.lock report.txt out/
-          tar czf out.tgz out
-          base64 -w0 out.tgz | jq -Rs '{encoding:"base64",content:.}' > body.json
-          sha=$(gh api repos/$GITHUB_REPOSITORY/git/blobs --input body.json --jq .sha)
-          echo "::notice title=preview::$sha"
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/web
 
   # The backend, against a real Postgres.
   api:
