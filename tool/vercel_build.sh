@@ -6,6 +6,9 @@ set -euo pipefail
 FLUTTER_VERSION="3.50.4"
 FLUTTER_DIR="$HOME/flutter-$FLUTTER_VERSION"
 
+# Flutter needs `find` to unpack itself, and Vercel does not promise it.
+command -v find >/dev/null || dnf install -y -q findutils
+
 if [ ! -x "$FLUTTER_DIR/bin/flutter" ]; then
   git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
     https://github.com/flutter/flutter.git "$FLUTTER_DIR"
