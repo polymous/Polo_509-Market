@@ -43,10 +43,7 @@ jobs:
               alsa-lib at-spi2-atk atk autoconf automake brotli bsdtar bzip2 bzip2-devel cups-libs \
               expat-devel gcc gcc-c++ git glib2-devel glibc-devel gtk3 gzip ImageMagick-devel iproute \
               java-11-amazon-corretto-headless libXScrnSaver libXcomposite libXcursor libXi libXrandr \
-              libXtst libatomic libffi-devel libglvnd-glx libicu libjpeg libjpeg-devel libpng libpng- \
-              devel libstdc++ libtool libwebp-tools libzstd-devel make nasm ncurses-libs ncurses- \
-              compat-libs openssl openssl-devel openssl-libs pango procps perl readline-devel ruby- \
-              devel strace sysstat tar unzip which zlib-devel zstd >/dev/null
+              libXtst libatomic libffi-devel libglvnd-glx libicu libjpeg libjpeg-devel libpng libpng-devel libstdc++ libtool libwebp-tools libzstd-devel make nasm ncurses-libs ncurses-compat-libs openssl openssl-devel openssl-libs pango procps perl readline-devel ruby-devel strace sysstat tar unzip which zlib-devel zstd >/dev/null
             bash tool/vercel_build.sh' 2>&1 | tee build.log || {
               echo "::error::$(tail -n 15 build.log | tr '\n' '|')"; exit 1; }
       - name: Check the website files
