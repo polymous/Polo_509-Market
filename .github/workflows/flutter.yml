@@ -1,0 +1,57 @@
+name: Flutter
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.4 # keep in step with tool/vercel_build.sh
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/web
+
+  # Runs the Vercel build on the Linux version Vercel uses.
+  vercel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build like Vercel
+        # Packages: https://vercel.com/docs/builds/build-image
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/app" -w /app public.ecr.aws/amazonlinux/amazonlinux:2023 bash -c '
+            set -e
+            dnf install -y -q --allowerasing \
+              alsa-lib at-spi2-atk atk autoconf automake brotli bsdtar bzip2 bzip2-devel cups-libs \
+              expat-devel gcc gcc-c++ git glib2-devel glibc-devel gtk3 gzip ImageMagick-devel iproute \
+              java-11-amazon-corretto-headless libXScrnSaver libXcomposite libXcursor libXi libXrandr \
+              libXtst libatomic libffi-devel libglvnd-glx libicu libjpeg libjpeg-devel libpng libpng-devel libstdc++ libtool libwebp-tools libzstd-devel make nasm ncurses-libs ncurses-compat-libs openssl openssl-devel openssl-libs pango procps perl readline-devel ruby-devel strace sysstat tar unzip which zlib-devel zstd >/dev/null
+            bash tool/vercel_build.sh' 2>&1 | tee build.log || {
+              echo "::error::$(tail -n 15 build.log | tr '\n' '|')"; exit 1; }
+      - name: Check the website files
+        run: |
+          set -eo pipefail
+          python3 -m http.server 8080 -d build/web >/dev/null 2>&1 &
+          sleep 2
+          for f in "" flutter_bootstrap.js main.dart.js canvaskit/canvaskit.wasm assets/assets/images/hero.jpg; do
+            curl -fsS -o /dev/null -w "%{http_code} %{size_download} /$f\n" "http://localhost:8080/$f"
+          done | tee check.log
+          echo "::notice::$(tr '\n' '|' < check.log)"
