@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 enum ProductCategory {
   shoes('Soulye', Icons.directions_run),
-  jerseys('Mayo', Icons.checkroom);
+  jerseys('Mayo', Icons.checkroom),
+  accessories('Akseswa', Icons.style),
+  care('Swen', Icons.spa);
 
   const ProductCategory(this.label, this.icon);
 
