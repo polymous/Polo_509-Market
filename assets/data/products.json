@@ -15,6 +15,12 @@
       "L",
       "XL",
       "XXL"
+    ],
+    "accessories": [
+      "One Size"
+    ],
+    "care": [
+      "Standard"
     ]
   },
   "products": [
@@ -89,6 +95,51 @@
       "detail": "High, nwa, tokay",
       "description": "Converse Chuck Taylor All Star High. Koulè nwa klasik. Tokay an twal, semèl kawoutchou. Endetrònable!",
       "image": "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=400&h=400&fit=crop"
+    },
+    {
+      "id": "9",
+      "name": "V.V.LOVE Body Mist (4-Pack)",
+      "category": "care",
+      "price": 25,
+      "detail": "4 boutèy, pafen, kado",
+      "description": "Bwat kado V.V.LOVE Body Mist ak 4 diferan pafen (Sweet Nectar, Cosmic Light ak lòt). Fre, dous, pafè pou chak jou oswa pou kado.",
+      "image": "assets/images/products/vv-love-4pack.jpg"
+    },
+    {
+      "id": "10",
+      "name": "V.V.LOVE Body Mist (5-Pack)",
+      "category": "care",
+      "price": 30,
+      "detail": "5 boutèy, 60ml, fre",
+      "description": "Koleksyon V.V.LOVE Body Mist 5 boutèy: Shining Love, Mellow Melody, Beautiful Summer, Lovely Dream ak Forever Emotion. Santi bon tout jounen!",
+      "image": "assets/images/products/vv-love-5pack.jpg"
+    },
+    {
+      "id": "11",
+      "name": "Kaskèt MLB New Era 59FIFTY",
+      "category": "accessories",
+      "price": 35,
+      "detail": "Fitted, plizyè ekip, stil",
+      "description": "Kaskèt MLB New Era 59FIFTY orijinal ak plizyè koulè epi ekip (Yankees, Dodgers, Rays, Mets, Cardinals, Nationals, Royals ak lòt). Stil streetwear pwòp!",
+      "image": "assets/images/products/mlb-caps.jpg"
+    },
+    {
+      "id": "12",
+      "name": "Colgate Total Toothpaste",
+      "category": "care",
+      "price": 6,
+      "detail": "Clean Mint, 12h pwoteksyon",
+      "description": "Pat dan Colgate Total Clean Mint. Pwoteksyon antibakteri 12 èdtan pou dan pwòp, blan ak bouch fre.",
+      "image": "assets/images/products/colgate-toothpaste.jpg"
+    },
+    {
+      "id": "13",
+      "name": "Gillette Clear Gel Deodorant",
+      "category": "care",
+      "price": 8,
+      "detail": "Cool Wave, 72h, 3.8 oz",
+      "description": "Deyodoran Gillette ClearShield Clear Gel Cool Wave. Pwoteksyon 72 èdtan kont swe ak move odè, pa kite tras sou rad.",
+      "image": "assets/images/products/gillette-deodorant.jpg"
     }
   ]
 }
